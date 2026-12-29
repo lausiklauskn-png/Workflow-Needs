@@ -326,7 +326,7 @@ freien Text blieben lesbar. Jetzt läuft jeder Text zuerst durch die Maske der F
   („Klasse“, „Keine“) werden nicht gelernt, sonst wäre der Auftrag unlesbar.
 - **Fehlt die Maske oder scheitert sie, geht nichts hinaus** (`grund: "maske"`), die Meldung nennt den Text nicht. `eigenesVorhaben` bleibt „verdeckt: nein“.
 - **Neuer Text im Auftrag → immer durch `V.text`**, eine Person im eigenen Feld durch `V.wer`.
-- Probe `tests/kern.mjs` „MASKE“, `tests/browser.mjs` „MASKE“, zehn Gegenproben und `node tests/messung-maske.mjs 1200 <Startzahl>` (lauter verschiedene erfundene Vorgänge,
+- Probe `tests/kern.mjs` „MASKE“, `tests/browser.mjs` „MASKE“, elf Gegenproben und `node tests/messung-maske.mjs 1200 <Startzahl>` (lauter verschiedene erfundene Vorgänge,
   Sollwert aus dem Erzeuger): lesbar und unnötig angehalten müssen 0 sein. **Bei jeder Änderung mit mehreren Startzahlen.**
 - ⚠ Eine Kundennummer nur unter ihrer Tabellenüberschrift bleibt lesbar, bis die Quelle nachgezogen ist (gemeldet 29.12.2026).
 - ⚠ Lesbar bleiben kann ein Name ohne jeden Zusammenhang („Zoraya Quendelin prüft …“, wenn er sonst nirgends erkennbar steht), ein Vorname allein und ein fremder Firmenname.

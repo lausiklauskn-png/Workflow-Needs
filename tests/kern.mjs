@@ -536,6 +536,8 @@ function kundenVorgang() {
     ok("MASKE: auf dem Gerät kommt alles zurück", auf.text.includes("klärt Frau Zoraya Quendelin") && auf.text.includes("Lindenweg 5, 24103 Kiel") && !auf.unbekannt.length && /Swantje Achterkirch/.test(JSON.stringify(zur.fassung)) && !zur.unbekannt.length, auf.unbekannt);
     const fremd = vorgang(); BD.eintragNeu(fremd, fremd.fassungen[0].protokoll, 3, "⟦NAME-7⟧ liefert die Vorlage"); const fr = BA.erzeuge(fremd, null, fremd.fassungen[0], {}, P);
     ok("MASKE: ein unbekannter Platzhalter bleibt stehen", fr.ok && fr.md.includes("⟦NAME-7⟧ liefert die Vorlage"), (fr.md || "").match(/.*liefert.*/));
+    const viele = vorgang(); BD.eintragNeu(viele, viele.fassungen[0].protokoll, 3, "Tel. 04321 987654, a@beispiel.example, b@beispiel.example, c@beispiel.example, klärt Frau Zoraya Quendelin"); const vi = BA.erzeuge(viele, null, viele.fassungen[0], {}, P);
+    ok("MASKE: auch neben vielen fertigen Platzhaltern wird der Name verdeckt", vi.ok && !/Quendelin|Zoraya|987654/.test(vi.md), vi.fund || vi.grund || (vi.md || "").match(/.*klärt.*/));
     const otto = vorgang(); otto.kunde.firma = "Otto"; otto.weitereNamen = "Levke"; BD.eintragNeu(otto, otto.fassungen[0].protokoll, 3, "Herr Otto Quendelin ruft an, Frau Levke Sandmoor auch. Otto zahlt."); const ot = BA.erzeuge(otto, null, otto.fassungen[0], {}, P);
     ok("MASKE: heißt der Kunde wie der Vorname einer anderen Person, bleibt deren Nachname nicht stehen", ot.ok && !/Quendelin|Sandmoor|Otto|Levke/.test(ot.md) && /⟦KUNDE-1⟧ zahlt/.test(ot.md), ot.fund || (ot.md || "").match(/.*ruft an.*/));
     const m = WN.maske; WN.maske = undefined; const ohne = BA.erzeuge(v, null, f, {}, P);
@@ -549,7 +551,7 @@ function kundenVorgang() {
   { const pin = JSON.parse(readFileSync(join(WURZEL, "vendor/maske/HERKUNFT.json"), "utf8"));
     ok("PIN: die Maske ist byte-gleich mit der Familienakte", Object.entries(pin.dateien).length === 3 && Object.entries(pin.dateien).every(([n, d]) => sha("vendor/maske/" + n) === d.ergebnisSha256));
     const sw = readFileSync(join(WURZEL, "sw.js"), "utf8"), ix = readFileSync(join(WURZEL, "index.html"), "utf8");
-    ok("MASKE: im Offline-Vorrat und in der Seite eingebunden", ["assets/maske-laden.mjs?v=1", ...Object.keys(pin.dateien).map((n) => "vendor/maske/" + n)].every((x) => sw.includes('"' + x + '"')) && ix.includes('<script type="module" src="assets/maske-laden.mjs?v=1">')); }
+    ok("MASKE: im Offline-Vorrat und in der Seite eingebunden", ["assets/maske-laden.mjs?v=2", ...Object.keys(pin.dateien).map((n) => "vendor/maske/" + n)].every((x) => sw.includes('"' + x + '"')) && ix.includes('<script type="module" src="assets/maske-laden.mjs?v=2">')); }
   /* Rückwärtstest 2026-11-13: Vorname des Ansprechpartners allein im Freitext */
   { const v = vorgang(); v.kunde.ansprechpartner = "Sabine Musterfrau"; const f = v.fassungen[0];
     BD.eintragNeu(v, f.protokoll, 18, "Wohin wird gesichert?", { wer: "Sabine", bis: "" });

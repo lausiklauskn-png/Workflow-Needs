@@ -84,15 +84,16 @@
     gelernt = gelernt || [];
     var personen = gelernt.filter(function (x) { return x.type === "NAME" || x.type === "PERSON"; }).map(function (x) { return x.value; });
     var werte = b.values.concat(gelernt);
-    /* Platzhalter, die dieses Gerät nicht kennt (eingelesener Auftrag), bleiben stehen: sie gehen als ‹aa› durch die Maske. */
+    /* Fertige Platzhalter gehen als ‹aa› durch die Maske, auch die, die dieses Gerät nicht kennt (eingelesener Auftrag): Einen Text mit mehreren
+       Platzhaltern hält sie sonst für schon verdeckt und ließe alles andere stehen. */
     function mitMaske(t) {
       /* Einzelne Wörter, die nur einmal für einen Namen gehalten wurden, sieht die Maske nicht: sie verdeckte sie sonst überall. Auch die
          Kundenfelder nicht, die setzt Modul 25 ein; sonst bliebe bei gleichem Vornamen („⟦KUNDE-2⟧ Moorkamp“) der Nachname stehen. Der Platz bleibt belegt. */
       var sicht = {}; Object.keys(map).forEach(function (k) {
         sicht[k] = /^⟦KUNDE-/.test(k) || (/^⟦(?:NAME|PERSON)-/.test(k) && !/\s/.test(map[k]) && !werte.some(function (x) { return x.value === map[k]; })) ? "\u2063" + k + "\u2063" : map[k];
       });
-      var fremd = [], r = maske(P, t.replace(/⟦[A-Z][A-Z0-9_]*-\d+⟧/g, function (x) {
-        if (x in map) return x;
+      if (/‹[a-z]{2}›/.test(t)) throw new Error("Zeichen vergeben");
+      var fremd = [], r = maske(P, t.replace(/⟦[^⟦⟧]*⟧/g, function (x) {
         var i = fremd.indexOf(x); if (i < 0) i = fremd.push(x) - 1;
         if (i > 675) throw new Error("zu viele Platzhalter");
         return "‹" + String.fromCharCode(97 + Math.floor(i / 26), 97 + i % 26) + "›";
@@ -124,7 +125,7 @@
         if (!t || v.eigenesVorhaben) return t;
         if (Object.prototype.hasOwnProperty.call(fertig, t)) return fertig[t];   // derselbe Text steht mehrmals im Auftrag
         var roh = t;
-        if (maske) { laengereNamen(t); t = mitMaske(einsetzen(t, [])); }   // erst Kundenfelder und „Weitere Namen“, damit sie ihre Platzhalter behalten
+        if (maske) { laengereNamen(t); t = mitMaske(einsetzen(t, ["MAIL"])); }   // erst Kundenfelder und „Weitere Namen“, damit sie ihre Platzhalter behalten
         t = teileErsetzen(einsetzen(t), b.teile);
         texte.push(t); roheTexte.push(roh);
         return fertig[roh] = t;
