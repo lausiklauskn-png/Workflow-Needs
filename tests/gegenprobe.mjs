@@ -16,6 +16,8 @@ import { fileURLToPath } from "node:url";
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const K = "kern", B = "browser";
 const FAELLE = [
+  { name: "MASKE: „Größe“ neben „Name“ gilt als Ware", probe: K, erwartet: "MASKE: Tabelle mit Größe",
+    an: [["assets/maske-laden.mjs", "\"Klasse\"))), r =", "\"$&\"))), r ="]] },
   { name: "MASKE: Nummer aus einem Eintrag wird doppelt vergeben", probe: K, erwartet: "MASKE: steht „⟦NAME-1⟧“ schon in einem Eintrag",
     an: [["assets/kern/bauauftrag.js", "if (!(k in map)) vergeben[k]", "if (false) vergeben[k]"]] },
   { name: "OFFLINE: Netz-Module fehlen nach dem ersten Besuch", probe: B, erwartet: "OFFLINE: nach dem ersten Besuch",
@@ -36,14 +38,14 @@ const FAELLE = [
     an: [["assets/kern/bauauftrag.js", "P.findLeak(md, V.strenge()) || V.leck()", "P.findLeak(md, V.strenge())"]] },
   { name: "MASKE: einzelne Wörter werden gelernt", probe: K, erwartet: "MASKE: der",
     an: [["assets/kern/bauauftrag.js", "if (/\\s|\\d/.test(x.value)) return true;", "return true;"]] },
-  { name: "MASKE: unbekannter Platzhalter wird verändert", probe: K, erwartet: "MASKE: ein unbekannter Platzhalter bleibt stehen",
+  { name: "MASKE: unbekannter Platzhalter wird verändert", probe: K, erwartet: "MASKE: nie ein Platzhalter im anderen",
     an: [["assets/kern/bauauftrag.js", "        var i = fremd.indexOf(x);", "        return x; var i = fremd.indexOf(x);"]] },
   { name: "MASKE: ein Byte in der gepinnten Datei", probe: K, erwartet: "PIN: die Maske ist byte-gleich",
     an: [["vendor/maske/maske.mjs", "export function listeMitTrenner(", "export  function listeMitTrenner("]] },
   { name: "MASKE: fehlt im Offline-Vorrat", probe: K, erwartet: "MASKE: im Offline-Vorrat",
     an: [["sw.js", '"vendor/maske/namensmuster.mjs", ', ""]] },
   { name: "MASKE: nicht eingebunden", probe: K, erwartet: "MASKE: im Offline-Vorrat",
-    an: [["index.html", '<script type="module" src="assets/maske-laden.mjs?v=2"></script>\n', ""]] },
+    an: [["index.html", '<script type="module" src="assets/maske-laden.mjs?v=3"></script>\n', ""]] },
   { name: "RAHMEN27: Rate wird nicht mit der Laufzeit multipliziert", probe: K, erwartet: "BUDGET2: Rate × Laufzeit ergibt den Gegenwert (50 € × 36 = 1.800 €)",
     an: [["assets/kern/rahmen.js", "var cent = Math.round((einmal + (monat ? monat * monate : 0)) * 100);", "var cent = Math.round((einmal + monat) * 100);"]] },
   { name: "RAHMEN27: Rate aufs Kundenblatt", probe: K, erwartet: "BUDGET2: Rate nie auf dem Kundenblatt",

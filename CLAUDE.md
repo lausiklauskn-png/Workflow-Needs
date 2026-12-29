@@ -41,7 +41,7 @@ das „weggelassen", nicht „null"), `verdeckt: ja|nein`. Der Stundensatz steht
 | `assets/kern/fassungen.js` | Vorgang, Fassung, Unterschreiben (friert Satz + USt ein), Vergleich, Kundenfeld-Platzhalter |
 | `assets/kern/aussen.js` | **Whitelist** für Bedarfsprotokoll, Angebot, Nachtrag, Rechtsblätter (Erklärung, Vereinbarung, Wartung) und Sternebogen (Muster: BookLedgerPro `externesAngebot`) |
 | `assets/kern/bauauftrag.js` | MD erzeugen (Maske + Modul 25 + letzte Sicherung), einlesen, Platzhalter aufdecken |
-| `vendor/maske/` · `assets/maske-laden.mjs` | **die Maske der Familienakte** (`lib/maske.ts` @ `b7afc77`), nur Typen entfernt, Pin `HERKUNFT.json`, nur über `tools/maske-nachziehen.mjs`. **Nie hier abwandeln**, Lücken an die Quelle melden |
+| `vendor/maske/` · `assets/maske-laden.mjs` | **die Maske der Familienakte** (`lib/maske.ts` @ `338b724`), nur Typen entfernt, Pin `HERKUNFT.json`, nur über `tools/maske-nachziehen.mjs`. **Nie hier abwandeln**, Lücken an die Quelle melden |
 | `assets/kern/sicherung.js` | verschlüsselte Sicherung: verschließen, öffnen, zusammenführen (fügt hinzu, überschreibt nie), Anhänge ⟷ base64, Erinnerung |
 | `assets/kern/mail.js` | .eml lesen für die 👁 Ansicht: Kopf (RFC 2047), multipart, base64/QP, Anhänge Byte für Byte; HTML nur als Text |
 | `vendor/pdfjs/` | **byte-1:1 aus dem Auslieferungsprüfer** (PDF.js 3.11.174, `PDFJS_SHA` in `tests/kern.mjs`), nur für die Ansicht, `isEvalSupported: false`, nicht im Vorrat |

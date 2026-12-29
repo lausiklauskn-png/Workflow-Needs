@@ -539,6 +539,9 @@ function kundenVorgang() {
     ok("MASKE: ein unbekannter Platzhalter bleibt stehen", fr.ok && fr.md.includes("⟦NAME-7⟧ liefert die Vorlage"), (fr.md || "").match(/.*liefert.*/));
     const ver = vorgang(); BD.eintragNeu(ver, ver.fassungen[0].protokoll, 3, "Rückfragen an Frau Zoraya Quendelin"); BD.eintragNeu(ver, ver.fassungen[0].protokoll, 3, "⟦NAME-1⟧ liefert die Vorlage"); const ve = BA.erzeuge(ver, null, ver.fassungen[0], {}, P); ver.zuordnung = ve.zuordnung;
     ok("MASKE: steht „⟦NAME-1⟧“ schon in einem Eintrag, bekommt kein echter Name dieselbe Nummer", ve.ok && !("⟦NAME-1⟧" in ve.zuordnung) && ve.md.includes("⟦NAME-1⟧ liefert die Vorlage") && /Rückfragen an Frau ⟦NAME-[2-9]⟧/.test(ve.md) && BA.aufdecken(ve.md, ver, P).text.includes("⟦NAME-1⟧ liefert die Vorlage"), ve.zuordnung);
+    for (const [n, t] of [["Tabelle mit Größe, zweite mit dem Namen hinten", "Name | Größe\n\nZorvane Sandmoor | XL\n\nRückennummer | Name\n12 | Oke Kratzberg"], ["Liste mit langem Strich", "Mannschaft:\n– Zorvane Sandmoor\n– Oke Kratzberg\nVielen Dank"], ["Vornamen mit Semikolon", "Vorname; Größe\nZorvane; XL\nOke; L"]]) {
+      const lv = vorgang(); BD.eintragNeu(lv, lv.fassungen[0].protokoll, 3, t); const x = BA.erzeuge(lv, null, lv.fassungen[0], {}, P); ok("MASKE: " + n, x.ok && !/Zorvane|Sandmoor|Oke|Kratzberg/.test(x.md), x.fund || x.grund || (x.md || "").match(/.*(?:Zorvane|Kratzberg|Oke).*/)); }
+    { const sv = vorgang(); BD.eintragNeu(sv, sv.fassungen[0].protokoll, 3, "Keine Live-Abfrage von Preisen"); const x = BA.erzeuge(sv, null, sv.fassungen[0], {}, P); ok("MASKE: „Keine Live-Abfrage von Preisen“ ist kein Name", x.ok && x.md.includes("Keine Live-Abfrage von Preisen"), (x.md || "").match(/.*Preisen.*/)); }
     const viele = vorgang(); BD.eintragNeu(viele, viele.fassungen[0].protokoll, 3, "Tel. 04321 987654, a@beispiel.example, b@beispiel.example, c@beispiel.example, klärt Frau Zoraya Quendelin"); const vi = BA.erzeuge(viele, null, viele.fassungen[0], {}, P);
     ok("MASKE: auch neben vielen fertigen Platzhaltern wird der Name verdeckt", vi.ok && !/Quendelin|Zoraya|987654/.test(vi.md), vi.fund || vi.grund || (vi.md || "").match(/.*klärt.*/));
     const nest = vorgang(); nest.kunde.firma = "Werkstatt Mooskamp"; nest.kunde.ansprechpartner = "Frau Ayşe Demirkök"; const nt = "Anschrift: Werkstatt Mooskamp\nKunde: Werkstatt Mooskamp\nAnsprechpartner: Frau Ayşe Demirkök\nAnschrift: ⟦NAME-7⟧\nTelefon: ⟦NAME-7⟧ 0 12 34";
@@ -561,7 +564,7 @@ function kundenVorgang() {
   { const pin = JSON.parse(readFileSync(join(WURZEL, "vendor/maske/HERKUNFT.json"), "utf8"));
     ok("PIN: die Maske ist byte-gleich mit der Familienakte", Object.entries(pin.dateien).length === 3 && Object.entries(pin.dateien).every(([n, d]) => sha("vendor/maske/" + n) === d.ergebnisSha256));
     const sw = readFileSync(join(WURZEL, "sw.js"), "utf8"), ix = readFileSync(join(WURZEL, "index.html"), "utf8");
-    ok("MASKE: im Offline-Vorrat und in der Seite eingebunden", ["assets/maske-laden.mjs?v=2", ...Object.keys(pin.dateien).map((n) => "vendor/maske/" + n)].every((x) => sw.includes('"' + x + '"')) && ix.includes('<script type="module" src="assets/maske-laden.mjs?v=2">')); }
+    ok("MASKE: im Offline-Vorrat und in der Seite eingebunden", ["assets/maske-laden.mjs?v=3", ...Object.keys(pin.dateien).map((n) => "vendor/maske/" + n)].every((x) => sw.includes('"' + x + '"')) && ix.includes('<script type="module" src="assets/maske-laden.mjs?v=3">')); }
   /* Rückwärtstest 2026-11-13: Vorname des Ansprechpartners allein im Freitext */
   { const v = vorgang(); v.kunde.ansprechpartner = "Sabine Musterfrau"; const f = v.fassungen[0];
     BD.eintragNeu(v, f.protokoll, 18, "Wohin wird gesichert?", { wer: "Sabine", bis: "" });
