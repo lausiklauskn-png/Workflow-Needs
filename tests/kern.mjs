@@ -524,6 +524,7 @@ function kundenVorgang() {
     BD.eintragNeu(v, f.protokoll, 6, "Zoraya Quendelin prüft 12 Belege am 03.12.2026 für 450,00 €", {});
     BD.eintragNeu(v, f.protokoll, 4, "Name – Klasse\nHenrik Osterloh – 3a", {});
     BD.eintragNeu(v, f.protokoll, 3, "Klassenbuch und Klasse 3a pflegen, keine Live-Abfrage", {});
+    BD.eintragNeu(v, f.protokoll, 3, "Für den Kunde Klasse 3a anlegen", {});   // hier hält die Maske „Klasse“ für einen Namen; oben muss das Wort lesbar bleiben
     BD.eintragNeu(v, f.protokoll, 3, "Zoraya Quendelin sammelt die Zettel", {});   // steht im Auftrag vor der Stelle, an der der Name zu erkennen ist
     BD.eintragNeu(v, f.protokoll, 18, "Abholen in Lindenweg 5, 24103 Kiel, dort ist Swantje Achterkirch", { wer: "Swantje Achterkirch", bis: "" });
     const NAMEN = /Quendelin|Zoraya|Achterkirch|Swantje|Osterloh|Henrik|Lindenweg|24103|Demirkök|Ayşe|Mooskamp/;
