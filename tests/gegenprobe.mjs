@@ -16,6 +16,10 @@ import { fileURLToPath } from "node:url";
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const K = "kern", B = "browser";
 const FAELLE = [
+  { name: "MASKE: Nummer aus einem Eintrag wird doppelt vergeben", probe: K, erwartet: "MASKE: steht „⟦NAME-1⟧“ schon in einem Eintrag",
+    an: [["assets/kern/bauauftrag.js", "if (!(k in map)) vergeben[k]", "if (false) vergeben[k]"]] },
+  { name: "OFFLINE: Netz-Module fehlen nach dem ersten Besuch", probe: B, erwartet: "OFFLINE: nach dem ersten Besuch",
+    an: [["assets/sbkim-init.js", "if (!(\"serviceWorker\" in navigator) ||", "if (true ||"]] },
   { name: "MASKE: freier Text nur durch Modul 25 (Stand vor dem 29.12.2026)", probe: K, erwartet: "MASKE: kein Name und keine Anschrift im freien Text",
     an: [["assets/kern/bauauftrag.js", "if (maske) { laengereNamen(t); t = mitMaske(einsetzen(t, [\"MAIL\"])); }", ""]] },
   { name: "MASKE: Gefundenes gilt nur in seinem eigenen Text", probe: K, erwartet: "MASKE: kein Name und keine Anschrift im freien Text",
@@ -322,7 +326,7 @@ const FAELLE = [
   { name: "KNOTEN: Siegel ohne Band", probe: K, erwartet: "KNOTEN: Siegel-Band „WORKFLOW NEEDS“",
     an: [["assets/sbkim-init.js", ', ribbonText: "WORKFLOW NEEDS" });', " });"]] },
   { name: "KNOTEN: Modul im Installations-Vorrat", probe: K, erwartet: "KNOTEN: kein SBKIM-Modul im Installations-Vorrat",
-    an: [["sw.js", '"assets/sbkim-init.js?v=1",', '"assets/sbkim-init.js?v=1", "modules/16_siegel.js",']] },
+    an: [["sw.js", '"assets/sbkim-init.js?v=2",', '"assets/sbkim-init.js?v=2", "modules/16_siegel.js",']] },
   { name: "KNOTEN: Gerätename-Feld ohne Marke", probe: K, erwartet: "KNOTEN: Gerätename über den Klebstoff",
     an: [["assets/sbkim-init.js", 'feld.setAttribute("data-sbkim-geraetename", "1");', 'feld.setAttribute("data-geraet", "1");']] },
   { name: "KNOTEN: Verbindung schon beim Laden", probe: B, erwartet: "Laden und Öffnen der Blase bauen keine Verbindung auf",
