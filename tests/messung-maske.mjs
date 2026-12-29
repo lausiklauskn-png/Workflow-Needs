@@ -25,7 +25,7 @@ const MUSTER = [
   // mehrere Nummern und Adressen in einem Text: danach muss der Name trotzdem verdeckt sein
   (p) => [`Tel. 04321 ${ganz(100000, 999999)}, mail${ganz(1, 99)}@beispiel.example, oder 0170 ${ganz(1000000, 9999999)}, buero@beispiel.example\nRückfragen an Frau ${p.v} ${p.n}`, [p.v, p.n, "beispiel.example"]],
 ];
-const gesehen = new Set(); let n = 0, lesbar = 0, halt = 0, unleserlich = 0; const zeigen = [];
+const gesehen = new Set(); let n = 0, lesbar = 0, halt = 0, unleserlich = 0, rueck = 0; const zeigen = [];
 while (n < N) {
   const v = WN.fassungen.neuerVorgang(1, { satzCent: 8000, ust: { modus: "regel", satz: 19 }, zeitraum: 24 }, "2026-12-29"), f = v.fassungen[0], geheim = [], saetze = [];
   const kp = person(); v.kunde.firma = zufall() < 0.15 ? eins(VOR) : `Werkstatt ${kp.n}`; if (zufall() < 0.6) { const a = person(); v.kunde.ansprechpartner = `${eins(["Frau", "Herr"])} ${a.v} ${a.n}`; geheim.push(a.v, a.n); }
@@ -33,14 +33,17 @@ while (n < N) {
   for (let i = ganz(2, 5); i--;) {
     const p = eins(leute), [t, g] = eins(MUSTER)(p), s = eins(SAETZE); saetze.push(s); geheim.push(...g);
     WN.bedarf.eintragNeu(v, f.protokoll, eins([3, 4, 6, 8, 18]), zufall() < 0.5 ? `${s}${t.includes("\n") ? "\n" : ", "}${t}` : `${t}\n${s}`, zufall() < 0.3 ? { wer: `${p.v} ${p.n}` } : {});
+    if (zufall() < 0.2) WN.bedarf.eintragNeu(v, f.protokoll, 4, `${eins(["Kunde: ", "Anschrift: ", "Name: ", "Rechnung an "])}${v.kunde.firma}\n${s}`, {});
     if (zufall() < 0.25 && g.includes(p.v)) WN.bedarf.eintragNeu(v, f.protokoll, 6, `${p.v} ${p.n} prüft ${ganz(2, 40)} Belege`, {});   // ohne Anrede und Beschriftung: nur, weil der Name schon bekannt ist
   }
   const schluessel = JSON.stringify([v.kunde, WN.bedarf.alleEintraege(f.protokoll).map((x) => x.e.text)]); if (gesehen.has(schluessel)) continue; gesehen.add(schluessel); n++;
   const r = WN.bauauftrag.erzeuge(v, null, f, {}, P);
   if (!r.ok) { halt++; if (zeigen.length < 8) zeigen.push("ANGEHALTEN " + r.grund + " " + r.fund + " | " + JSON.stringify(WN.bedarf.alleEintraege(f.protokoll).map((x) => x.e.text))); continue; }
+  v.zuordnung = r.zuordnung; const zur = WN.bauauftrag.standAnwenden(WN.bauauftrag.einlesen(r.md, P).stand, f, v, P).fassung.protokoll, texte = (p) => JSON.stringify(WN.bedarf.alleEintraege(p).map((x) => [x.e.text, x.e.wer || ""]));
+  if (texte(zur) !== texte(f.protokoll)) { rueck++; if (zeigen.length < 8) zeigen.push("RÜCKWEG " + texte(zur).slice(0, 500)); }
   const text = r.md.replace(/⟦[^⟧]*⟧/g, ""), g = [...new Set(geheim)].filter((x) => new RegExp("(?<![\\p{L}\\p{N}])" + x + "(?![\\p{L}\\p{N}])", "u").test(text));
   if (g.length) { lesbar++; if (zeigen.length < 8) zeigen.push("LESBAR " + g.join(", ") + " | " + (r.md.split("\n").find((z) => z.includes(g[0])) || "").slice(0, 260)); }
   const weg = saetze.filter((s) => !r.md.includes(s)); if (weg.length) { unleserlich++; if (zeigen.length < 8 && process.env.SAETZE) zeigen.push("SATZ VERDECKT " + weg[0] + " | " + (r.md.split("\n").find((z) => z.includes(weg[0].split(" ").pop())) || "").slice(0, 260)); }
 }
-console.log(zeigen.join("\n")); console.log(`${n} verschiedene Vorgänge · mit lesbarem Namen oder Anschrift ${lesbar} · unnötig angehalten ${halt} · gewöhnlicher Satz verdeckt ${unleserlich}`);
-process.exit(lesbar || halt ? 1 : 0);
+console.log(zeigen.join("\n")); console.log(`${n} verschiedene Vorgänge · mit lesbarem Namen oder Anschrift ${lesbar} · unnötig angehalten ${halt} · Rückweg nicht gleich ${rueck} · gewöhnlicher Satz verdeckt ${unleserlich}`);
+process.exit(lesbar || halt || rueck ? 1 : 0);

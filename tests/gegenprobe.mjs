@@ -26,6 +26,8 @@ const FAELLE = [
     an: [["assets/kern/bauauftrag.js", "laengereNamen(t); ", ""]] },
   { name: "MASKE: Text mit vielen Platzhaltern gilt als schon verdeckt", probe: K, erwartet: "MASKE: auch neben vielen",
     an: [["assets/maske-laden.mjs", "stellen: [] }, map);", "stellen: [] }, map, { eigenerDurchlauf: true });"], ["assets/kern/bauauftrag.js", "        var i = fremd.indexOf(x);", "        if (x in map) return x; var i = fremd.indexOf(x);"], ["assets/maske-laden.mjs", "if (r.schonPseudonymisiert) throw", "if (false) throw"]] },
+  { name: "MASKE: Platzhalter im Platzhalter", probe: K, erwartet: "MASKE: nie ein Platzhalter im anderen",
+    an: [["assets/maske-laden.mjs", "if (!/‹[a-z]{2}›/.test(w)) continue;", "continue;"]] },
   { name: "MASKE: letzte Sicherung fehlt", probe: K, erwartet: "MASKE: letzte Sicherung sucht auch",
     an: [["assets/kern/bauauftrag.js", "P.findLeak(md, V.strenge()) || V.leck()", "P.findLeak(md, V.strenge())"]] },
   { name: "MASKE: einzelne Wörter werden gelernt", probe: K, erwartet: "MASKE: der",

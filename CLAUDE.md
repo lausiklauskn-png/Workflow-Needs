@@ -325,9 +325,12 @@ freien Text blieben lesbar. Jetzt läuft jeder Text zuerst durch die Maske der F
 - **Zwei Durchgänge:** Was in einem Text eindeutig erkannt ist (mehrere Wörter, eine Zahl, ein Name hinter „Frau“/„Herr“), wird in allen anderen auch verdeckt. Einzelne Wörter
   („Klasse“, „Keine“) werden nicht gelernt, sonst wäre der Auftrag unlesbar.
 - **Fehlt die Maske oder scheitert sie, geht nichts hinaus** (`grund: "maske"`), die Meldung nennt den Text nicht. `eigenesVorhaben` bleibt „verdeckt: nein“.
+- **Fertige Platzhalter gehen als ‹aa› durch die Maske**: Ab drei Platzhaltern hält sie einen Text sonst für schon verdeckt und lässt alles andere stehen. Danach macht
+  `assets/maske-laden.mjs` verschachtelte Platzhalter flach und gibt jedem „(verdeckt)“ der Maske (hinter „Anschrift:“, „Familienstand:“) einen eigenen, sonst ginge der Wert beim
+  Einlesen verloren.
 - **Neuer Text im Auftrag → immer durch `V.text`**, eine Person im eigenen Feld durch `V.wer`.
-- Probe `tests/kern.mjs` „MASKE“, `tests/browser.mjs` „MASKE“, elf Gegenproben und `node tests/messung-maske.mjs 1200 <Startzahl>` (lauter verschiedene erfundene Vorgänge,
-  Sollwert aus dem Erzeuger): lesbar und unnötig angehalten müssen 0 sein. **Bei jeder Änderung mit mehreren Startzahlen.**
+- Probe `tests/kern.mjs` „MASKE“, `tests/browser.mjs` „MASKE“, zwölf Gegenproben und `node tests/messung-maske.mjs 1200 <Startzahl>` (lauter verschiedene erfundene Vorgänge,
+  Sollwert aus dem Erzeuger): lesbar, unnötig angehalten und Rückweg müssen 0 sein. **Bei jeder Änderung mit mehreren Startzahlen.**
 - ⚠ Eine Kundennummer nur unter ihrer Tabellenüberschrift bleibt lesbar, bis die Quelle nachgezogen ist (gemeldet 29.12.2026).
 - ⚠ Lesbar bleiben kann ein Name ohne jeden Zusammenhang („Zoraya Quendelin prüft …“, wenn er sonst nirgends erkennbar steht), ein Vorname allein und ein fremder Firmenname.
   Zu viel verdeckt wird „Keine Live-Abfrage“ (gilt der Maske als Name; an die Quelle gemeldet).
