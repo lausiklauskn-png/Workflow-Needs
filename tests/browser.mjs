@@ -288,6 +288,7 @@ try {
     ok("ANSICHT: jeder Anhang hat einen 👁-Knopf", await s.p.locator("[data-anhang-ansehen]").count() === 7);
     if (await s.p.locator("[data-anhang-ansehen]").count() === 7) { /* ohne die sieben Anhänge meldet die Zeile darüber — die Ansicht-Proben würden nur stolpern */
     await oeffne("Auftragszettel-Papier.jpg");
+    await s.p.waitForFunction(() => { const i = document.querySelector("#ansicht [data-ansicht-bild]"); return i && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});   // das Bild lädt nach; sonst war die Zeile gelegentlich rot
     const bild = await s.p.evaluate(() => { const d = document.getElementById("ansicht"), i = d.querySelector("[data-ansicht-bild]"); return { offen: d.open, art: d.querySelector(".ansicht-inhalt").dataset.ansichtArt, w: i ? i.naturalWidth : 0, sicht: i ? i.getBoundingClientRect().width : 0 }; });
     ok("ANSICHT: Bild groß im Fenster (breiter als das Vorschaubild in der Liste)", bild.offen && bild.art === "bild" && bild.w === 750 && bild.sicht > 300, bild);
     /* Klaus 2026-10-08: „Ansehen ist ja schon die Vergrößerung … Lupe wegnehmen“ */
@@ -466,6 +467,22 @@ try {
     await s.ctx.close();
   }
 
+  /* ── Maske für den freien Text (29.12.2026, Namen erfunden) ── */
+  {
+    const s = await seite(360);
+    await s.p.goto(url); await s.p.waitForSelector("body[data-bereit]"); await s.p.waitForFunction(() => typeof window.WN.maske === "function");
+    const bau = () => s.p.evaluate(() => { const v = WN.fassungen.neuerVorgang(1, {}, "2026-12-29"); WN.bedarf.eintragNeu(v, v.fassungen[0].protokoll, 6, "Belege erfassen, klärt Frau Zoraya Quendelin, Lindenweg 5, 24103 Kiel", {}); const r = WN.bauauftrag.erzeuge(v, null, v.fassungen[0], {}, window.SbkimPseudonym); return r.md || r.grund; });
+    const md1 = await bau(); ok("MASKE: im Browser geladen, Name und Anschrift im freien Text verdeckt", /Belege erfassen, klärt Frau ⟦/.test(md1) && !/Quendelin|Lindenweg|24103/.test(md1), md1.slice(0, 200));
+    await s.ctx.close();
+    const o = await seite(360); await o.p.route("**/vendor/maske/maske.mjs", (r) => r.fulfill({ status: 404, body: "" }));
+    await o.p.goto(url); await o.p.waitForSelector("body[data-bereit]");
+    const knopf = o.p.locator("button", { hasText: /Neuer Vorgang|Vorgang anlegen/ }).first(); if (await knopf.count()) await knopf.click();
+    await reiter(o.p, "fassungen"); await o.p.click("#md-kopieren"); await o.p.waitForTimeout(200);
+    const satz = (await o.p.textContent("[data-meldung]").catch(() => "")) || "";
+    ok("MASKE: fehlt sie, geht nichts hinaus, mit Satz", /Verdecken ist nicht bereit — nichts geht hinaus/.test(satz) && await o.p.locator("[data-md]").count() === 0, satz);
+    await o.ctx.close();
+  }
+
   /* ── Offline nach dem ersten Laden ──
      Ein EIGENER Server, der danach ganz abgeschaltet wird. ctx.setOffline genügt
      nicht: es erfasst die Abrufe des Service Workers nicht — so war dieser Fall
@@ -599,6 +616,7 @@ try {
     const box = await r.p.waitForSelector("[data-sbkim-netz-box]", { timeout: 5000 }).then(() => true, () => false);
     ok(`KNOTEN ${breite}: die Mycel-Blase trägt die Box „Netz“`, box);
     ok(`KNOTEN ${breite}: Gerätename-Feld hängt im Verbinden-Panel`, await r.p.locator("#sbkim-rdv-panel [data-sbkim-geraetename]").count() === 1);
+    await r.p.waitForTimeout(1500);   // eine Verbindung meldet der Browser erst einen Moment später; ohne Warten blieb die Gegenprobe je nach Rechner blind (29.12.2026)
     ok(`KNOTEN ${breite}: Laden und Öffnen der Blase bauen keine Verbindung auf (kein WebSocket)`, ws.length === 0, ws);
     if (breite === 1300) {
       await r.p.keyboard.press("Escape");
