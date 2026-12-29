@@ -288,6 +288,7 @@ try {
     ok("ANSICHT: jeder Anhang hat einen 👁-Knopf", await s.p.locator("[data-anhang-ansehen]").count() === 7);
     if (await s.p.locator("[data-anhang-ansehen]").count() === 7) { /* ohne die sieben Anhänge meldet die Zeile darüber — die Ansicht-Proben würden nur stolpern */
     await oeffne("Auftragszettel-Papier.jpg");
+    await s.p.waitForFunction(() => { const i = document.querySelector("#ansicht [data-ansicht-bild]"); return i && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});   // das Bild lädt nach; sonst war die Zeile gelegentlich rot
     const bild = await s.p.evaluate(() => { const d = document.getElementById("ansicht"), i = d.querySelector("[data-ansicht-bild]"); return { offen: d.open, art: d.querySelector(".ansicht-inhalt").dataset.ansichtArt, w: i ? i.naturalWidth : 0, sicht: i ? i.getBoundingClientRect().width : 0 }; });
     ok("ANSICHT: Bild groß im Fenster (breiter als das Vorschaubild in der Liste)", bild.offen && bild.art === "bild" && bild.w === 750 && bild.sicht > 300, bild);
     /* Klaus 2026-10-08: „Ansehen ist ja schon die Vergrößerung … Lupe wegnehmen“ */
@@ -615,6 +616,7 @@ try {
     const box = await r.p.waitForSelector("[data-sbkim-netz-box]", { timeout: 5000 }).then(() => true, () => false);
     ok(`KNOTEN ${breite}: die Mycel-Blase trägt die Box „Netz“`, box);
     ok(`KNOTEN ${breite}: Gerätename-Feld hängt im Verbinden-Panel`, await r.p.locator("#sbkim-rdv-panel [data-sbkim-geraetename]").count() === 1);
+    await r.p.waitForTimeout(1500);   // eine Verbindung meldet der Browser erst einen Moment später; ohne Warten blieb die Gegenprobe je nach Rechner blind (29.12.2026)
     ok(`KNOTEN ${breite}: Laden und Öffnen der Blase bauen keine Verbindung auf (kein WebSocket)`, ws.length === 0, ws);
     if (breite === 1300) {
       await r.p.keyboard.press("Escape");
