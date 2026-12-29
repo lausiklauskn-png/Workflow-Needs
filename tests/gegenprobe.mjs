@@ -17,7 +17,7 @@ const WURZEL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const K = "kern", B = "browser";
 const FAELLE = [
   { name: "MASKE: freier Text nur durch Modul 25 (Stand vor dem 29.12.2026)", probe: K, erwartet: "MASKE: kein Name und keine Anschrift im freien Text",
-    an: [["assets/kern/bauauftrag.js", "if (maske) t = mitMaske(einsetzen(t, []));", ""]] },
+    an: [["assets/kern/bauauftrag.js", "if (maske) { laengereNamen(t); t = mitMaske(einsetzen(t, [])); }", ""]] },
   { name: "MASKE: Gefundenes gilt nur in seinem eigenen Text", probe: K, erwartet: "MASKE: kein Name und keine Anschrift im freien Text",
     an: [["assets/kern/bauauftrag.js", "verdecker(v, P, WN.maske, erst.gelernt())", "verdecker(v, P, WN.maske, [])"], ["assets/kern/bauauftrag.js", "P.findLeak(md, V.strenge()) || V.leck()", "P.findLeak(md, V.strenge())"]] },
   { name: "MASKE: fehlt sie, entsteht trotzdem ein Auftrag", probe: K, erwartet: "MASKE: fehlt sie oder scheitert sie",
