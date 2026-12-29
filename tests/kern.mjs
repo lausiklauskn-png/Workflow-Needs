@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -15,6 +15,7 @@ for (const f of ["modules/25_pseudonym.js", "assets/kern/geld.js", "assets/daten
   "assets/kern/bauauftrag.js", "assets/schluesseltresor.js", "assets/kern/sicherung.js", "assets/kern/uebergabe.js", "assets/kern/mail.js", "assets/daten/beispiel.js", "assets/daten/beispiel-tomys.js", "assets/daten/beispiel-psb.js", "assets/daten/beispiel-alis.js", "assets/daten/beispiel-eigene.js", "assets/daten/beispiel-unterschriften.js", "assets/daten/beispiel-tomys-gesamt.js", "assets/daten/beispiel-familienakte.js", "assets/daten/beispiel-bookledgerpro.js", "assets/daten/beispiel-workflowpdfpro.js", "assets/daten/beispiel-privatebrainpro.js", "assets/daten/beispiel-proverbund.js", "assets/daten/beispiel-rezeptbuch.js", "assets/daten/beispiel-mixarium.js", "assets/daten/beispiel-mixariumpage.js", "assets/daten/beispiel-calculate.js", "assets/daten/beispiel-kimsync.js", "assets/daten/beispiel-workflohpage.js", "assets/daten/beispiel-dateiorganizer.js", "assets/daten/beispiel-needs.js", "assets/daten/beispiel-toolpoint.js", "assets/daten/beispiel-rahmen.js", "assets/texte.js", "tests/pruefer-formate.js", "tests/pruefer-mail.js"]) {
   require(join(WURZEL, f));
 }
+await import(pathToFileURL(join(WURZEL, "assets/maske-laden.mjs")).href);
 console.log = stumm;
 const WN = globalThis.WN, P = globalThis.SbkimPseudonym, PM = globalThis.PrueferMail;
 const R = WN.rechnen, F = WN.fassungen, BD = WN.bedarf, BA = WN.bauauftrag, A = WN.aussen;
@@ -308,7 +309,8 @@ function kundenVorgang() {
   /* Modul 25 fehlt / letzte Sicherung */
   ok("MODUL25: fehlt → nichts geht hinaus", BA.erzeuge(v, null, f, {}, null).ok === false && BA.erzeuge(v, null, f, {}, null).grund === "modul25");
   const blind = Object.assign({}, P, { pseudonymize: (t, o) => ({ text: t, map: Object.assign({}, o.map), tokens: [], findings: [] }) });
-  const lr = BA.erzeuge(v, null, f, {}, blind);
+  const echteMaske = WN.maske; WN.maske = (_p, t, _n, m) => ({ text: t, map: m });
+  const lr = BA.erzeuge(v, null, f, {}, blind); WN.maske = echteMaske;
   ok("SICHERUNG: letzte Sicherung hält an, wenn nach dem Verdecken noch ein Fund übrig ist", lr.ok === false && lr.grund === "sicherung" && !!lr.fund, lr);
 }
 {
@@ -516,6 +518,36 @@ function kundenVorgang() {
     const md = BA.erzeuge(v, null, F.aktuelle(v), {}, P);
     ok(`RAHMEN-BSP ${id}: Bauauftrag hat einen ausgefüllten Rahmen`, md.ok && /## Rahmen/.test(md.md) && !/noch nicht erfragt/.test(md.md.split("## Zu tun")[0]), md.grund || md.fund);
   }
+  /* 29.12.2026: Personen und Anschriften im freien Text (alle Namen erfunden) */
+  { const v = vorgang(); v.kunde.firma = "Werkstatt Mooskamp"; v.kunde.ansprechpartner = "Frau Ayşe Demirkök"; v.titel = "Belege per Foto erfassen"; const f = v.fassungen[0];
+    BD.eintragNeu(v, f.protokoll, 6, "Rechnungen schreiben und versenden, klärt Frau Zoraya Quendelin", { prio: "muss" });
+    BD.eintragNeu(v, f.protokoll, 6, "Zoraya Quendelin prüft 12 Belege am 03.12.2026 für 450,00 €", {});
+    BD.eintragNeu(v, f.protokoll, 4, "Name – Klasse\nHenrik Osterloh – 3a", {});
+    BD.eintragNeu(v, f.protokoll, 3, "Klassenbuch und Klasse 3a pflegen, keine Live-Abfrage", {});
+    BD.eintragNeu(v, f.protokoll, 3, "Zoraya Quendelin sammelt die Zettel", {});   // steht im Auftrag vor der Stelle, an der der Name zu erkennen ist
+    BD.eintragNeu(v, f.protokoll, 18, "Abholen in Lindenweg 5, 24103 Kiel, dort ist Swantje Achterkirch", { wer: "Swantje Achterkirch", bis: "" });
+    const NAMEN = /Quendelin|Zoraya|Achterkirch|Swantje|Osterloh|Henrik|Lindenweg|24103|Demirkök|Ayşe|Mooskamp/;
+    const r = BA.erzeuge(v, null, f, {}, P), md = r.md || "";
+    ok("MASKE: kein Name und keine Anschrift im freien Text geht hinaus", r.ok && !NAMEN.test(md), r.fund || r.grund || (md.match(/.*(?:Quendelin|Zoraya|Achterkirch|Swantje|Osterloh|Henrik|Lindenweg|24103).*/) || [""])[0]);
+    ok("MASKE: der Auftrag bleibt lesbar", /Rechnungen schreiben und versenden/.test(md) && /prüft 12 Belege am ⟦DATUM-1⟧ für ⟦BETRAG-1⟧/.test(md) && /Klassenbuch und Klasse 3a pflegen, keine Live-Abfrage/.test(md) && !/PSEUDONYMISIERT|‹/.test(md), md.slice(0, 2600));
+    v.zuordnung = r.zuordnung; const zwei = BA.erzeuge(v, null, f, {}, P);
+    ok("MASKE: derselbe Name hat überall und beim nächsten Mal denselben Platzhalter", zwei.md === md && Object.values(r.zuordnung).filter((x) => x === "Zoraya Quendelin").length === 1, r.zuordnung);
+    const auf = BA.aufdecken(md, v, P), zur = BA.standAnwenden(BA.einlesen(md, P).stand, f, v, P);
+    ok("MASKE: auf dem Gerät kommt alles zurück", auf.text.includes("klärt Frau Zoraya Quendelin") && auf.text.includes("Lindenweg 5, 24103 Kiel") && !auf.unbekannt.length && /Swantje Achterkirch/.test(JSON.stringify(zur.fassung)) && !zur.unbekannt.length, auf.unbekannt);
+    const fremd = vorgang(); BD.eintragNeu(fremd, fremd.fassungen[0].protokoll, 3, "⟦NAME-7⟧ liefert die Vorlage"); const fr = BA.erzeuge(fremd, null, fremd.fassungen[0], {}, P);
+    ok("MASKE: ein unbekannter Platzhalter bleibt stehen", fr.ok && fr.md.includes("⟦NAME-7⟧ liefert die Vorlage"), (fr.md || "").match(/.*liefert.*/));
+    const m = WN.maske; WN.maske = undefined; const ohne = BA.erzeuge(v, null, f, {}, P);
+    WN.maske = () => { throw new Error("Zoraya Quendelin"); }; const wirft = BA.erzeuge(v, null, f, {}, P);
+    let z = 0; const nichts = (_p, t, _n, mm) => { z++; return { text: t, map: mm }; }; const frisch = Object.assign(kopie(v), { zuordnung: {} }); WN.maske = nichts; BA.erzeuge(frisch, null, f, {}, P); const halb = z / 2; z = 0;
+    /* erst im zweiten Durchgang gefunden, aber nicht verdeckt */
+    WN.maske = Object.assign((_p, t, _n, mm) => ({ text: t, map: ++z > halb && z > halb * 2 - 1 ? Object.assign({}, mm, { "⟦NAME-9⟧": "Zoraya Quendelin" }) : mm }), { leck: m.leck }); const leck = BA.erzeuge(frisch, null, f, {}, P); WN.maske = m;
+    ok("MASKE: fehlt sie oder scheitert sie, geht nichts hinaus, ohne den Text zu nennen", !ohne.ok && ohne.grund === "maske" && !wirft.ok && wirft.grund === "maske" && !JSON.stringify(wirft).includes("Quendelin"), [ohne.grund, wirft.grund]);
+    ok("MASKE: letzte Sicherung sucht auch, was die Maske gefunden hat", !leck.ok && leck.grund === "sicherung", leck.grund);
+  }
+  { const pin = JSON.parse(readFileSync(join(WURZEL, "vendor/maske/HERKUNFT.json"), "utf8"));
+    ok("PIN: die Maske ist byte-gleich mit der Familienakte", Object.entries(pin.dateien).length === 3 && Object.entries(pin.dateien).every(([n, d]) => sha("vendor/maske/" + n) === d.ergebnisSha256));
+    const sw = readFileSync(join(WURZEL, "sw.js"), "utf8"), ix = readFileSync(join(WURZEL, "index.html"), "utf8");
+    ok("MASKE: im Offline-Vorrat und in der Seite eingebunden", ["assets/maske-laden.mjs?v=1", ...Object.keys(pin.dateien).map((n) => "vendor/maske/" + n)].every((x) => sw.includes('"' + x + '"')) && ix.includes('<script type="module" src="assets/maske-laden.mjs?v=1">')); }
   /* Rückwärtstest 2026-11-13: Vorname des Ansprechpartners allein im Freitext */
   { const v = vorgang(); v.kunde.ansprechpartner = "Sabine Musterfrau"; const f = v.fassungen[0];
     BD.eintragNeu(v, f.protokoll, 18, "Wohin wird gesichert?", { wer: "Sabine", bis: "" });

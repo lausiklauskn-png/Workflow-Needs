@@ -40,7 +40,8 @@ das „weggelassen", nicht „null"), `verdeckt: ja|nein`. Der Stundensatz steht
 | `assets/kern/rechnen.js` | Schätzung, Satz-Ebenen, USt, Kosten-Nutzen, Grenzlinie, Phasen, Positionen |
 | `assets/kern/fassungen.js` | Vorgang, Fassung, Unterschreiben (friert Satz + USt ein), Vergleich, Kundenfeld-Platzhalter |
 | `assets/kern/aussen.js` | **Whitelist** für Bedarfsprotokoll, Angebot, Nachtrag, Rechtsblätter (Erklärung, Vereinbarung, Wartung) und Sternebogen (Muster: BookLedgerPro `externesAngebot`) |
-| `assets/kern/bauauftrag.js` | MD erzeugen (Modul 25 + letzte Sicherung), einlesen, Platzhalter aufdecken |
+| `assets/kern/bauauftrag.js` | MD erzeugen (Maske + Modul 25 + letzte Sicherung), einlesen, Platzhalter aufdecken |
+| `vendor/maske/` · `assets/maske-laden.mjs` | **die Maske der Familienakte** (`lib/maske.ts` @ `1cb5726`), nur Typen entfernt, Pin `HERKUNFT.json`, nur über `tools/maske-nachziehen.mjs`. **Nie hier abwandeln**, Lücken an die Quelle melden |
 | `assets/kern/sicherung.js` | verschlüsselte Sicherung: verschließen, öffnen, zusammenführen (fügt hinzu, überschreibt nie), Anhänge ⟷ base64, Erinnerung |
 | `assets/kern/mail.js` | .eml lesen für die 👁 Ansicht: Kopf (RFC 2047), multipart, base64/QP, Anhänge Byte für Byte; HTML nur als Text |
 | `vendor/pdfjs/` | **byte-1:1 aus dem Auslieferungsprüfer** (PDF.js 3.11.174, `PDFJS_SHA` in `tests/kern.mjs`), nur für die Ansicht, `isEvalSupported: false`, nicht im Vorrat |
@@ -316,6 +317,20 @@ Cache v38. Proben: `kern` **292 grün** (6 neue `ÜBERGABE-BLP:`) · `browser` *
 Gegenprobe `NUR_FALL="UEB-BLP:"` **4 gefangen · 0 blind** (einer war zuerst „aus falschem Grund": der echte Sprung nach
 github.io verließ die Seite, bevor die Probe maß — jetzt fängt eine Route den Sprung und zählt ihn).
 ⚠ Am Tablet nicht gemessen; BookLedgerPro muss `workflow-needs` als Quelle kennen (dort nachgezogen).
+
+## 🛡 Freier Text im Bauauftrag (2026-12-29, Auftrag der Hauptsitzung Workflow PDF Pro)
+
+Der Bauauftrag geht an eine KI-Sitzung und sagt „verdeckt: ja“. Bis dahin kannte Modul 25 nur Kundenfelder und „Weitere Namen“: „klärt Frau …“, Listen und Anschriften im
+freien Text blieben lesbar. Jetzt läuft jeder Text zuerst durch die Maske der Familienakte, danach wie bisher durch Modul 25 (Datum, Betrag, Mail, IBAN).
+- **Zwei Durchgänge:** Was in einem Text eindeutig erkannt ist (mehrere Wörter, eine Zahl, ein Name hinter „Frau“/„Herr“), wird in allen anderen auch verdeckt. Einzelne Wörter
+  („Klasse“, „Keine“) werden nicht gelernt, sonst wäre der Auftrag unlesbar.
+- **Fehlt die Maske oder scheitert sie, geht nichts hinaus** (`grund: "maske"`), die Meldung nennt den Text nicht. `eigenesVorhaben` bleibt „verdeckt: nein“.
+- **Neuer Text im Auftrag → immer durch `V.text`**, eine Person im eigenen Feld durch `V.wer`.
+- Probe `tests/kern.mjs` „MASKE“, `tests/browser.mjs` „MASKE“, neun Gegenproben und `node tests/messung-maske.mjs 1200 <Startzahl>` (lauter verschiedene erfundene Vorgänge,
+  Sollwert aus dem Erzeuger): lesbar und unnötig angehalten müssen 0 sein. **Bei jeder Änderung mit mehreren Startzahlen.**
+- ⚠ Lesbar bleiben kann ein Name ohne jeden Zusammenhang („Zoraya Quendelin prüft …“, wenn er sonst nirgends erkennbar steht), ein Vorname allein und ein fremder Firmenname.
+  Zu viel verdeckt wird „Keine Live-Abfrage“ (gilt der Maske als Name; an die Quelle gemeldet).
+- BookLedgerPro bettet diese App ein und legt über `apps/blp-bruecke.js` seine eigene Maske darüber; beim Nachziehen dort die Probe `smoke_ki_wege` laufen lassen.
 
 ## Benannte Grenzen
 
