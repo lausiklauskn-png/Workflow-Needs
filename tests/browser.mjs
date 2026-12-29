@@ -705,6 +705,10 @@ try {
     await r.ctx.close();
   }
 
+  { const o = await seite(1200); await o.p.goto(url); await o.p.waitForFunction(() => window.WN_KETTE);
+    const fehlt = () => o.p.evaluate(async () => { const l = window.WN_KETTE.concat(["modules/noble-secp256k1.js"]), da = await Promise.all(l.map((d) => caches.match(d))); return l.filter((_, i) => !da[i]); });
+    let f = ["?"]; for (let i = 0; i < 40 && f.length; i++) { await o.p.waitForTimeout(250); f = await fehlt(); }
+    ok("OFFLINE: nach dem ersten Besuch liegen alle Netz-Module im Vorrat", f.length === 0, f); await o.ctx.close(); }
   ok("FEHLER: keine Skriptfehler auf der Seite", fehler.length === 0, fehler);
 } catch (e) {
   rot++; console.log("ROT  Probe gestolpert: " + (e && e.message ? e.message.split("\n")[0] : e) + " @ " + ((e && e.stack || "").match(/browser\.mjs:\d+/) || [""])[0]);

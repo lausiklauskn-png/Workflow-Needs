@@ -39,7 +39,9 @@ function verdecktMerken(vorher, text, map) {
 
 /** Verdeckt einen Text. personen = bekannte Namen, map = Zuordnung Platzhalter → Klartext (wird nicht verändert). @returns {{text:string, map:object}} */
 WN.maske = function (P, text, personen, map) {
-  const liste = listeMitTrenner(text), r = maskieren(P, text, { personen: [...personen, ...liste.filter((n) => /\s/.test(n))], stellen: [], nieVerdecken: KOPFWORT }, map);
+  // „Größe“ und „Rückennummer“ neben „Name“ gehören zu Trikots, also zu Personen; die Quelle hält „Größe“ für ein Zeichen, dass Waren aufgezählt werden.
+  // („Name | Menge“ bleibt der Quelle überlassen, das sind meist Waren.)
+  const liste = listeMitTrenner(text.replace(/^(?=.*(?<!\p{L})(?:Name|Vorname|Nachname|Spieler|Teilnehmer)(?!\p{L})).*$/gimu, (z) => z.replace(/(?<!\p{L})(?:\p{L}*[Gg]röße|Rückennummer)(?!\p{L})/gu, "Klasse"))), r = maskieren(P, text, { personen: [...personen, ...liste.filter((n) => /\s/.test(n))], stellen: [], nieVerdecken: KOPFWORT }, map);
   if (r.schonPseudonymisiert) throw new Error("nicht verdeckt");
   const v = verdecktMerken(text, r.text.startsWith(MARKE) ? r.text.slice(MARKE.length).replace(/^\n/, "") : r.text, r.map);
   return entschachteln(v.text, v.map);

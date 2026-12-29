@@ -81,6 +81,8 @@
   function verdecker(v, P, maske, gelernt) {
     var b = bekannte(v);
     var map = zuordnungVon(v), texte = [], roheTexte = [], fertig = {};
+    /* Steht „⟦NAME-1⟧“ schon wörtlich in einem Eintrag und gehört zu niemandem hier, ist die Nummer vergeben: Sonst bekäme ein echter Name dieselbe. */
+    var vergeben = {}; if (maske) (JSON.stringify([v.fassungen, v.titel]).match(/⟦[A-Z][A-Z0-9_]*-\d+⟧/g) || []).forEach(function (k) { if (!(k in map)) vergeben[k] = map[k] = "\u2063" + k + "\u2063"; });
     gelernt = gelernt || [];
     var personen = gelernt.filter(function (x) { return x.type === "NAME" || x.type === "PERSON"; }).map(function (x) { return x.value; });
     var werte = b.values.concat(gelernt);
@@ -149,7 +151,7 @@
         Object.keys(map).forEach(function (k) { if (/^⟦(?:KUNDE|SCHLUESSEL|MAIL|IBAN|BETRAG|RECHNUNG|TELEFON|DATUM)-/.test(k) || eigene.indexOf(map[k]) >= 0) s[k] = map[k]; });
         return s;
       },
-      map: function () { return map; },
+      map: function () { var m = {}; Object.keys(map).forEach(function (k) { if (!(k in vergeben)) m[k] = map[k]; }); return m; },
       values: b.values,
     };
   }
