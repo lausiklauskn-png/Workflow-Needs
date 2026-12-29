@@ -3,6 +3,8 @@
 import { maskieren, leckSuchen, listeMitTrenner, MARKE } from "../vendor/maske/maske.mjs";
 
 const WN = globalThis.WN = globalThis.WN || {};
+// Spaltenüberschriften, die die Quelle manchmal für einen Namen hält („Kunden-Nr.“ hinter einem Tabulator): Dann fehlte ihr die Spalte, und die Nummer darunter bliebe lesbar.
+const KOPFWORT = ["Kundennummer", "Kundennr", "Kundennr.", "Kunden-Nr", "Kunden-Nr."];
 /** „Anschrift: ‹aa›“: Verdeckt die Maske einen fertigen Platzhalter noch einmal, stünde einer im anderen und käme nicht zurück. Der innere bleibt, was daneben
  *  steht, bekommt einen eigenen. */
 function entschachteln(text, map) {
@@ -37,7 +39,7 @@ function verdecktMerken(vorher, text, map) {
 
 /** Verdeckt einen Text. personen = bekannte Namen, map = Zuordnung Platzhalter → Klartext (wird nicht verändert). @returns {{text:string, map:object}} */
 WN.maske = function (P, text, personen, map) {
-  const liste = listeMitTrenner(text), r = maskieren(P, text, { personen: [...personen, ...liste.filter((n) => /\s/.test(n))], stellen: [] }, map);
+  const liste = listeMitTrenner(text), r = maskieren(P, text, { personen: [...personen, ...liste.filter((n) => /\s/.test(n))], stellen: [], nieVerdecken: KOPFWORT }, map);
   if (r.schonPseudonymisiert) throw new Error("nicht verdeckt");
   const v = verdecktMerken(text, r.text.startsWith(MARKE) ? r.text.slice(MARKE.length).replace(/^\n/, "") : r.text, r.map);
   return entschachteln(v.text, v.map);

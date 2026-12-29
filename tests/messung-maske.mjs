@@ -22,6 +22,7 @@ const MUSTER = [
   (p) => [`Name – Aufgabe\n${p.v} ${p.n} – Lager`, [p.v, p.n]], (p) => [`Nachname, Vorname – Team\n${p.n}, ${p.v} – 2`, [p.v, p.n]], (p) => [`Kontakt ${p.v} ${p.n}, Tel. 04321 ${ganz(100000, 999999)}`, [p.v, p.n]],
   () => { const s = eins(STRASSE), h = ganz(1, 99), plz = ganz(20000, 25999), o = eins(ORT); return [`Abholen in ${s} ${h}, ${plz} ${o}`, [`${s} ${h}`, `${plz} ${o}`]]; },
   (p) => [`Freigabe durch Frau Dr. ${p.v} ${p.n}`, [p.v, p.n]],
+  (p) => { const t = eins([" | ", "; ", " – ", "\t"]), nr = String(ganz(10000000, 99999999)), k = eins(["Kundennummer", "Kunden-Nr.", "Kundennr"]); return [`Name${t}${k}\n${p.v} ${p.n}${t}${nr}`, [p.v, p.n, nr]]; },
   // mehrere Nummern und Adressen in einem Text: danach muss der Name trotzdem verdeckt sein
   (p) => [`Tel. 04321 ${ganz(100000, 999999)}, mail${ganz(1, 99)}@beispiel.example, oder 0170 ${ganz(1000000, 9999999)}, buero@beispiel.example\nRückfragen an Frau ${p.v} ${p.n}`, [p.v, p.n, "beispiel.example"]],
 ];

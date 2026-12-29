@@ -41,7 +41,7 @@ das „weggelassen", nicht „null"), `verdeckt: ja|nein`. Der Stundensatz steht
 | `assets/kern/fassungen.js` | Vorgang, Fassung, Unterschreiben (friert Satz + USt ein), Vergleich, Kundenfeld-Platzhalter |
 | `assets/kern/aussen.js` | **Whitelist** für Bedarfsprotokoll, Angebot, Nachtrag, Rechtsblätter (Erklärung, Vereinbarung, Wartung) und Sternebogen (Muster: BookLedgerPro `externesAngebot`) |
 | `assets/kern/bauauftrag.js` | MD erzeugen (Maske + Modul 25 + letzte Sicherung), einlesen, Platzhalter aufdecken |
-| `vendor/maske/` · `assets/maske-laden.mjs` | **die Maske der Familienakte** (`lib/maske.ts` @ `1cb5726`), nur Typen entfernt, Pin `HERKUNFT.json`, nur über `tools/maske-nachziehen.mjs`. **Nie hier abwandeln**, Lücken an die Quelle melden |
+| `vendor/maske/` · `assets/maske-laden.mjs` | **die Maske der Familienakte** (`lib/maske.ts` @ `a8fdcfc`), nur Typen entfernt, Pin `HERKUNFT.json`, nur über `tools/maske-nachziehen.mjs`. **Nie hier abwandeln**, Lücken an die Quelle melden |
 | `assets/kern/sicherung.js` | verschlüsselte Sicherung: verschließen, öffnen, zusammenführen (fügt hinzu, überschreibt nie), Anhänge ⟷ base64, Erinnerung |
 | `assets/kern/mail.js` | .eml lesen für die 👁 Ansicht: Kopf (RFC 2047), multipart, base64/QP, Anhänge Byte für Byte; HTML nur als Text |
 | `vendor/pdfjs/` | **byte-1:1 aus dem Auslieferungsprüfer** (PDF.js 3.11.174, `PDFJS_SHA` in `tests/kern.mjs`), nur für die Ansicht, `isEvalSupported: false`, nicht im Vorrat |
@@ -331,7 +331,6 @@ freien Text blieben lesbar. Jetzt läuft jeder Text zuerst durch die Maske der F
 - **Neuer Text im Auftrag → immer durch `V.text`**, eine Person im eigenen Feld durch `V.wer`.
 - Probe `tests/kern.mjs` „MASKE“, `tests/browser.mjs` „MASKE“, zwölf Gegenproben und `node tests/messung-maske.mjs 1200 <Startzahl>` (lauter verschiedene erfundene Vorgänge,
   Sollwert aus dem Erzeuger): lesbar, unnötig angehalten und Rückweg müssen 0 sein. **Bei jeder Änderung mit mehreren Startzahlen.**
-- ⚠ Eine Kundennummer nur unter ihrer Tabellenüberschrift bleibt lesbar, bis die Quelle nachgezogen ist (gemeldet 29.12.2026).
 - ⚠ Lesbar bleiben kann ein Name ohne jeden Zusammenhang („Zoraya Quendelin prüft …“, wenn er sonst nirgends erkennbar steht), ein Vorname allein und ein fremder Firmenname.
   Zu viel verdeckt wird „Keine Live-Abfrage“ (gilt der Maske als Name; an die Quelle gemeldet).
 - BookLedgerPro bettet diese App ein und legt über `apps/blp-bruecke.js` seine eigene Maske darüber; beim Nachziehen dort die Probe `smoke_ki_wege` laufen lassen.
