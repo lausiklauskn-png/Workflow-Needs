@@ -26,7 +26,7 @@ const MUSTER = [
 const gesehen = new Set(); let n = 0, lesbar = 0, halt = 0, unleserlich = 0; const zeigen = [];
 while (n < N) {
   const v = WN.fassungen.neuerVorgang(1, { satzCent: 8000, ust: { modus: "regel", satz: 19 }, zeitraum: 24 }, "2026-12-29"), f = v.fassungen[0], geheim = [], saetze = [];
-  const kp = person(); v.kunde.firma = `Werkstatt ${kp.n}`; if (zufall() < 0.6) { const a = person(); v.kunde.ansprechpartner = `${eins(["Frau", "Herr"])} ${a.v} ${a.n}`; geheim.push(a.v, a.n); }
+  const kp = person(); v.kunde.firma = zufall() < 0.15 ? eins(VOR) : `Werkstatt ${kp.n}`; if (zufall() < 0.6) { const a = person(); v.kunde.ansprechpartner = `${eins(["Frau", "Herr"])} ${a.v} ${a.n}`; geheim.push(a.v, a.n); }
   const leute = [person(), person()];
   for (let i = ganz(2, 5); i--;) {
     const p = eins(leute), [t, g] = eins(MUSTER)(p), s = eins(SAETZE); saetze.push(s); geheim.push(...g);

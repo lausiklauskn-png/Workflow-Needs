@@ -104,6 +104,15 @@
       });
       return text.replace(/‹([a-z])([a-z])›/g, function (x, c, d) { return fremd[(c.charCodeAt(0) - 97) * 26 + d.charCodeAt(0) - 97] || x; });
     }
+    /* Heißt der Kunde „Otto“ und steht im Text „Herr Otto Quendelin“, ist das eine andere Person: erst der ganze Name, sonst bliebe „⟦KUNDE-1⟧ Quendelin“ stehen. */
+    function laengereNamen(t) {
+      if (!b.values.some(function (x) { return t.toLowerCase().indexOf(x.value.toLowerCase()) >= 0; })) return;
+      var m = maske(P, t.replace(/⟦[^⟧]*⟧/g, " "), personen, {}).map;
+      Object.keys(m).forEach(function (k) {
+        var n = m[k]; if (!/^⟦(?:NAME|PERSON)-/.test(k) || !/\s/.test(n) || werte.some(function (x) { return x.value === n; })) return;
+        if (b.values.some(function (x) { return n.length > x.value.length && (" " + n.toLowerCase() + " ").indexOf(" " + x.value.toLowerCase() + " ") >= 0; })) werte.push({ value: n, type: "NAME" });
+      });
+    }
     function einsetzen(t, sorten) {
       var r = P.pseudonymize(t, sorten ? { values: werte, map: map, types: sorten } : { values: werte, map: map });
       Object.keys(r.map).forEach(function (k) { map[k] = r.map[k]; });
@@ -115,7 +124,7 @@
         if (!t || v.eigenesVorhaben) return t;
         if (Object.prototype.hasOwnProperty.call(fertig, t)) return fertig[t];   // derselbe Text steht mehrmals im Auftrag
         var roh = t;
-        if (maske) t = mitMaske(einsetzen(t, []));   // erst Kundenfelder und „Weitere Namen“, damit sie ihre Platzhalter behalten
+        if (maske) { laengereNamen(t); t = mitMaske(einsetzen(t, [])); }   // erst Kundenfelder und „Weitere Namen“, damit sie ihre Platzhalter behalten
         t = teileErsetzen(einsetzen(t), b.teile);
         texte.push(t); roheTexte.push(roh);
         return fertig[roh] = t;

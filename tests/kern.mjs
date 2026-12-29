@@ -536,6 +536,8 @@ function kundenVorgang() {
     ok("MASKE: auf dem Gerät kommt alles zurück", auf.text.includes("klärt Frau Zoraya Quendelin") && auf.text.includes("Lindenweg 5, 24103 Kiel") && !auf.unbekannt.length && /Swantje Achterkirch/.test(JSON.stringify(zur.fassung)) && !zur.unbekannt.length, auf.unbekannt);
     const fremd = vorgang(); BD.eintragNeu(fremd, fremd.fassungen[0].protokoll, 3, "⟦NAME-7⟧ liefert die Vorlage"); const fr = BA.erzeuge(fremd, null, fremd.fassungen[0], {}, P);
     ok("MASKE: ein unbekannter Platzhalter bleibt stehen", fr.ok && fr.md.includes("⟦NAME-7⟧ liefert die Vorlage"), (fr.md || "").match(/.*liefert.*/));
+    const otto = vorgang(); otto.kunde.firma = "Otto"; otto.weitereNamen = "Levke"; BD.eintragNeu(otto, otto.fassungen[0].protokoll, 3, "Herr Otto Quendelin ruft an, Frau Levke Sandmoor auch. Otto zahlt."); const ot = BA.erzeuge(otto, null, otto.fassungen[0], {}, P);
+    ok("MASKE: heißt der Kunde wie der Vorname einer anderen Person, bleibt deren Nachname nicht stehen", ot.ok && !/Quendelin|Sandmoor|Otto|Levke/.test(ot.md) && /⟦KUNDE-1⟧ zahlt/.test(ot.md), ot.fund || (ot.md || "").match(/.*ruft an.*/));
     const m = WN.maske; WN.maske = undefined; const ohne = BA.erzeuge(v, null, f, {}, P);
     WN.maske = () => { throw new Error("Zoraya Quendelin"); }; const wirft = BA.erzeuge(v, null, f, {}, P);
     let z = 0; const nichts = (_p, t, _n, mm) => { z++; return { text: t, map: mm }; }; const frisch = Object.assign(kopie(v), { zuordnung: {} }); WN.maske = nichts; BA.erzeuge(frisch, null, f, {}, P); const halb = z / 2; z = 0;

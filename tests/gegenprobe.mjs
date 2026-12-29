@@ -22,6 +22,8 @@ const FAELLE = [
     an: [["assets/kern/bauauftrag.js", "verdecker(v, P, WN.maske, erst.gelernt())", "verdecker(v, P, WN.maske, [])"], ["assets/kern/bauauftrag.js", "P.findLeak(md, V.strenge()) || V.leck()", "P.findLeak(md, V.strenge())"]] },
   { name: "MASKE: fehlt sie, entsteht trotzdem ein Auftrag", probe: K, erwartet: "MASKE: fehlt sie oder scheitert sie",
     an: [["assets/kern/bauauftrag.js", 'if (typeof WN.maske !== "function") return { ok: false, grund: "maske" };', 'if (typeof WN.maske !== "function") return bauen(v, alt, neu, opts, P, tabellen, verdecker(v, P));']] },
+  { name: "MASKE: Kunde heißt wie ein Vorname, Nachname bleibt stehen", probe: K, erwartet: "MASKE: heißt der Kunde wie der Vorname",
+    an: [["assets/kern/bauauftrag.js", "laengereNamen(t); ", ""]] },
   { name: "MASKE: letzte Sicherung fehlt", probe: K, erwartet: "MASKE: letzte Sicherung sucht auch",
     an: [["assets/kern/bauauftrag.js", "P.findLeak(md, V.strenge()) || V.leck()", "P.findLeak(md, V.strenge())"]] },
   { name: "MASKE: einzelne Wörter werden gelernt", probe: K, erwartet: "MASKE: der",
